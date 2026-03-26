@@ -1,0 +1,82 @@
+# Configuration for MeshGraphNets Training
+
+## Baseline Model Configuration (Stage 1)
+baseline:
+  # Model architecture
+  node_input_dim: 5        # pos(2) + velocity(2) + stress(1)
+  node_output_dim: 2       # acceleration (2D)
+  latent_dim: 128
+  num_processor_layers: 10
+  
+  # Training
+  learning_rate: 0.0001
+  batch_size: 1            # Graphs are large, use batch_size=1
+  num_epochs: 100
+  
+  # Dataset
+  dataset_name: DEFORMINGPLATE
+  data_path: data/deepmind/
+  
+  # Device
+  device: cuda
+  
+  # Output
+  output_dir: results/baseline
+
+
+## Physics-Informed Model Configuration (Stage 2)
+physics_informed:
+  # Model architecture (same as baseline)
+  node_input_dim: 5
+  node_output_dim: 2
+  latent_dim: 128
+  num_processor_layers: 10
+  
+  # Training
+  learning_rate: 0.0001
+  batch_size: 1
+  num_epochs: 100
+  
+  # Physics-Informed Loss weights
+  physics_weights:
+    supervised: 1.0        # Data-driven loss
+    pde_residual: 0.1      # PDE residual loss
+    boundary: 0.1          # Boundary condition loss
+  
+  # Material parameters (Neo-Hookean)
+  material_params:
+    E: 1000000             # Young's modulus, Pa
+    nu: 0.35               # Poisson's ratio
+    rho: 1000              # Density, kg/m³
+  
+  # Dataset
+  dataset_name: DEFORMINGPLATE
+  data_path: data/deepmind/
+  pretrained_path: results/baseline/final_model.pt
+  
+  # Device
+  device: cuda
+  
+  # Output
+  output_dir: results/physics_informed
+
+
+## Synthetic Data Testing Configuration
+synthetic_test:
+  # Small grid for quick testing
+  grid_size: [10, 20]
+  num_frames: 50
+  dt: 0.001
+  
+  # Model (smaller for testing)
+  node_input_dim: 5
+  node_output_dim: 2
+  latent_dim: 64
+  num_processor_layers: 3
+  
+  # Training
+  learning_rate: 0.0001
+  num_epochs: 10
+  
+  # Device
+  device: cpu
